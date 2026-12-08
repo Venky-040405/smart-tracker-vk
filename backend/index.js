@@ -4,11 +4,11 @@ import dotenv from 'dotenv';
 import connectDB from './lib/db.js';
 import cors from 'cors';
 
-dotenv.config();
+// dotenv.config();
 const app = express();
 const port = 5000;
 
-connectDB();
+// connectDB();
 app.use(cors());
 app.use(express.json());
 app.use("/", routersss);

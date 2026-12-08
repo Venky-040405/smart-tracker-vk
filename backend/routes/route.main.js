@@ -1,5 +1,6 @@
 import express from 'express';
 import { Createfunc, Alreadyfunc, verifyToken } from '../controllers/routemains.js';
+import { tasksfunc, getTasks, deleteTask } from '../controllers/routetasks.js';
 const router = express.Router();
 
 router.post('/login', Alreadyfunc);
@@ -7,5 +8,11 @@ router.post('/login', Alreadyfunc);
 router.post('/register', Createfunc);
 
 router.post('/protected', verifyToken);
+
+router.post('/tasksfunc', tasksfunc);
+
+router.get('/getTasks', getTasks);
+
+router.delete('/removeTask/:id', deleteTask);
 
 export default router;  
