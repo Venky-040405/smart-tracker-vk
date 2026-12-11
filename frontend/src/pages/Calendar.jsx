@@ -1,7 +1,12 @@
 import React from "react";
+import CalendarFull from "../components/CalendarFull";
 
 const Calendar = () => {
-  return <div>Calendar</div>;
+  return (
+    <section>
+      <CalendarFull />
+    </section>
+  );
 };
 
 export default Calendar;

@@ -7,26 +7,75 @@ import TaskForm from "../components/TaskForm";
 
 const HomePage = () => {
   const [shows, setShows] = useState(false);
+  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const day = new Date().getDay();
+  const time = new Date().toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+  const monthNames = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  const month = new Date().getMonth();
+  const date =
+    dayNames[day] +
+    ", " +
+    day +
+    " " +
+    monthNames[month] +
+    " " +
+    new Date().getFullYear();
+
   return (
-    <section className="home-page border border-gray-300 rounded-lg p-4 bg-gray-100">
+    <section className="space-y-4">
       {shows == true ? (
         <TaskForm shows={shows} setShows={setShows} />
       ) : (
-        <div>
+        <div className="space-y-4">
           <div className="name">
-            <h1 className="text-2xl font-bold my-4">Good Morning, Venkat</h1>
-            <h2 className="text-lg ml-2 mb-4">Thu, 26 Oct 2026</h2>
-            <h2 className="text-lg ml-2 p-20 text-center bg-gray-800 text-white rounded-lg">
-              "Next up : Gym in 25 Min"
-            </h2>
+            <h1 className="text-2xl font-bold text-gray-800">
+              Good Morning, Venkat
+            </h1>
+            <h2 className="mb-4 mt-2 text-sm text-gray-500">{date}</h2>
+            <div className="rounded-xl bg-gray-800 p-5 flex justify-between items-center">
+              <div>
+                <h2 className="text-white text-sm font-bold">NEXT UP</h2>
+                <h1 className="text-2xl font-bold text-white my-2">Gym</h1>
+                <h2 className="text-white text-sm font-semibold">
+                  Starts in 25 Min
+                </h2>
+              </div>
+              <div>
+                <p className="text-lg font-bold text-white my-2">
+                  {new Date().toLocaleTimeString("en-US", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}
+                </p>
+              </div>
+            </div>
           </div>
-          <div className="tasks ">
+          <div className="tasks">
             <TaskCard />
           </div>
           <div className="weeks">
             <Weeks />
           </div>
           <div className="todaytask">
+            <div className="text-lg font-bold text-gray-800">Today's tasks</div>
             <TodayTask />
           </div>
           <div className="overdue">
@@ -35,7 +84,7 @@ const HomePage = () => {
 
           <button
             type="button"
-            className="bg-blue-500 py-2 px-4 mt-5 font-bold rounded hover:bg-blue-700 text-white"
+            className="w-full rounded-lg bg-blue-500 px-5 py-3 text-lg font-bold text-white hover:bg-blue-600 md:w-auto"
             onClick={() => setShows(true)}
           >
             + Add Task

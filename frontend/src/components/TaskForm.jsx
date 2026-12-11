@@ -1,20 +1,25 @@
 import React, { useEffect, useState } from "react";
 
 const TaskForm = (props) => {
-  const [title, setTitle] = useState("");
-  const [date, setDate] = useState(new Date().toLocaleDateString("en-CA")); // inniki date
-  const [time, setTime] = useState("");
-  const [note, setNote] = useState("");
-  const [reminder, setReminder] = useState("none");
-  const [category, setCategory] = useState("Personal");
+  const t = props.edit; // null = Add mode
+
+  const [title, setTitle] = useState(t?.title || "");
+  const [date, setDate] = useState(
+    t?.date || new Date().toLocaleDateString("en-CA"),
+  );
+  const [time, setTime] = useState(t?.time || "");
+  const [note, setNote] = useState(t?.note || "");
+  const [reminder, setReminder] = useState(t?.reminder || "none");
+  const [category, setCategory] = useState(t?.category || "Personal");
   const [error, setError] = useState("");
 
-  // NEW: repeat-ku 3 state
-  const [repeat, setRepeat] = useState("none"); // none / daily / weekly / monthly
-  const [repeatFor, setRepeatFor] = useState("1"); // maadha count illa "always"
-  const [weekDays, setWeekDays] = useState([]); // weekly-ku [1,3,5]
+  const [repeat, setRepeat] = useState(t?.repeat || "none");
+  const [repeatFor, setRepeatFor] = useState(t?.repeatFor || "1");
+  const [weekDays, setWeekDays] = useState(t?.weekDays || []);
+  const field =
+    "w-full rounded-lg border border-gray-500 bg-white px-3 py-3 text-base text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500";
+  const label = "mb-1 block text-sm font-semibold text-gray-800";
 
-  // NEW: weekly buttons-ku naal peyargal (0 = Sunday)
   const dayNames = ["S", "M", "T", "W", "T", "F", "S"];
 
   // NEW: button tap panna naal add / remove aagum
@@ -50,7 +55,7 @@ const TaskForm = (props) => {
     }
 
     const newTask = {
-      id: Date.now(),
+      id: t ? t.id : Date.now(),
       title: title,
       date: date,
       time: time,
@@ -60,12 +65,17 @@ const TaskForm = (props) => {
       repeat: repeat, // NEW
       endDate: endDate, // NEW
       weekDays: repeat === "weekly" ? weekDays : [], // NEW
-      done: false,
+      done: t ? t.done : false,
     };
 
+    const url = t
+      ? `http://localhost:5000/update/${t.id}`
+      : "http://localhost:5000/tasksfunc"; // unga existing Add URL-ah vainga
+    const method = t ? "PUT" : "POST";
+
     try {
-      const res = await fetch("http://localhost:5000/tasksfunc", {
-        method: "POST",
+      const res = await fetch(url, {
+        method: method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newTask),
       });
@@ -88,16 +98,17 @@ const TaskForm = (props) => {
     setRepeatFor("1"); // NEW
     setWeekDays([]); // NEW
     props.setShows(false);
-    props.setTaskData(true);
   };
 
   return (
-    <section className="border border-gray-300 rounded-lg p-4 bg-gray-100">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold my-4">Add task</h1>
+    <section className="rounded-xl border border-gray-300 bg-white p-5">
+      <div className="flex items-center justify-between">
+        <h1 className="my-2 text-2xl font-bold text-gray-800">
+          {t ? "Edit task" : "Add task"}
+        </h1>
         <button
           type="button"
-          className="bg-blue-500 text-white rounded-lg px-4 py-2"
+          className="rounded-lg border border-gray-500 px-4 py-2 font-semibold text-gray-800 hover:bg-gray-200"
           onClick={() => {
             props.setShows(false);
           }}
@@ -107,55 +118,55 @@ const TaskForm = (props) => {
       </div>
 
       <form onSubmit={handleSubmit}>
-        <div className="flex flex-col items-start my-4">
-          <label htmlFor="title" className="mr-2">
-            Task Name:
+        <div className="my-4">
+          <label htmlFor="title" className={label}>
+            Task Name
           </label>
           <input
             type="text"
             id="title"
-            placeholder="Task name"
-            className="border rounded px-2 py-1 w-full"
+            placeholder="What do you need to do?"
+            className={field}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
         </div>
 
-        <div className="flex gap-4 my-4">
-          <div>
-            <label htmlFor="date" className="mr-2">
-              Date:
+        <div className="my-4 flex gap-4">
+          <div className="flex-1">
+            <label htmlFor="date" className={label}>
+              Date
             </label>
             <input
               type="date"
               id="date"
-              className="border rounded px-2 py-1"
+              className={field}
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
           </div>
-          <div>
-            <label htmlFor="time" className="mr-2">
-              Time:
+          <div className="flex-1">
+            <label htmlFor="time" className={label}>
+              Time
             </label>
             <input
               type="time"
               id="time"
-              className="border rounded px-2 py-1"
+              className={field}
               value={time}
               onChange={(e) => setTime(e.target.value)}
             />
           </div>
         </div>
 
-        {/* NEW: Repeat dropdown */}
+        {/* Repeat dropdown */}
         <div className="my-4">
-          <label htmlFor="repeat" className="mr-2">
-            Repeat:
+          <label htmlFor="repeat" className={label}>
+            Repeat
           </label>
           <select
             id="repeat"
-            className="border rounded px-2 py-1"
+            className={field}
             value={repeat}
             onChange={(e) => setRepeat(e.target.value)}
           >
@@ -166,7 +177,7 @@ const TaskForm = (props) => {
           </select>
         </div>
 
-        {/* NEW: Weekly-na mattum naal buttons kaattum */}
+        {/* Weekly day buttons */}
         {repeat === "weekly" && (
           <div className="my-4 flex gap-2">
             {dayNames.map((name, i) => (
@@ -174,8 +185,10 @@ const TaskForm = (props) => {
                 key={i}
                 type="button"
                 onClick={() => toggleDay(i)}
-                className={`h-9 w-9 rounded-full border ${
-                  weekDays.includes(i) ? "bg-blue-500 text-white" : "bg-white"
+                className={`h-10 w-10 rounded-full border border-gray-500 text-sm font-semibold ${
+                  weekDays.includes(i)
+                    ? "bg-gray-800 text-white"
+                    : "bg-white text-gray-800"
                 }`}
               >
                 {name}
@@ -184,15 +197,15 @@ const TaskForm = (props) => {
           </div>
         )}
 
-        {/* NEW: Repeat None illa-na mattum "Repeat for" kaattum */}
+        {/* Repeat for */}
         {repeat !== "none" && (
           <div className="my-4">
-            <label htmlFor="repeatFor" className="mr-2">
-              Repeat for:
+            <label htmlFor="repeatFor" className={label}>
+              Repeat for
             </label>
             <select
               id="repeatFor"
-              className="border rounded px-2 py-1"
+              className={field}
               value={repeatFor}
               onChange={(e) => setRepeatFor(e.target.value)}
             >
@@ -205,60 +218,62 @@ const TaskForm = (props) => {
           </div>
         )}
 
-        <div className="flex flex-col items-start my-4">
-          <label htmlFor="note" className="mr-2">
-            Note:
+        <div className="my-4">
+          <label htmlFor="note" className={label}>
+            Note
           </label>
           <textarea
             id="note"
-            placeholder="Note"
-            className="border rounded px-2 py-1 w-full"
+            rows={3}
+            placeholder="Add details (optional)"
+            className={field}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
         </div>
 
-        <div className="my-4">
-          <label htmlFor="reminder" className="mr-2">
-            Reminder:
-          </label>
-          <select
-            id="reminder"
-            className="border rounded px-2 py-1"
-            value={reminder}
-            onChange={(e) => setReminder(e.target.value)}
-          >
-            <option value="none">No reminder</option>
-            <option value="0">At time</option>
-            <option value="10">10 min before</option>
-            <option value="60">1 hour before</option>
-          </select>
-        </div>
-
-        <div className="my-4">
-          <label htmlFor="category" className="mr-2">
-            Category:
-          </label>
-          <select
-            id="category"
-            className="border rounded px-2 py-1"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option>Work</option>
-            <option>Personal</option>
-            <option>Health</option>
-            <option>Study</option>
-          </select>
+        <div className="my-4 flex gap-4">
+          <div className="flex-1">
+            <label htmlFor="reminder" className={label}>
+              Reminder
+            </label>
+            <select
+              id="reminder"
+              className={field}
+              value={reminder}
+              onChange={(e) => setReminder(e.target.value)}
+            >
+              <option value="none">No reminder</option>
+              <option value="0">At time</option>
+              <option value="10">10 min before</option>
+              <option value="60">1 hour before</option>
+            </select>
+          </div>
+          <div className="flex-1">
+            <label htmlFor="category" className={label}>
+              Category
+            </label>
+            <select
+              id="category"
+              className={field}
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option>Work</option>
+              <option>Personal</option>
+              <option>Health</option>
+              <option>Study</option>
+            </select>
+          </div>
         </div>
 
         {/* Error message */}
-        {error && <p className="text-red-600">{error}</p>}
+        {error && <p className="text-sm font-semibold text-red-500">{error}</p>}
 
-        <div className="mt-4">
+        <div className="mt-6 flex gap-3">
           <button
             type="button"
-            className="bg-gray-500 text-white rounded-lg px-4 py-2 mr-2"
+            className="flex-1 rounded-lg border border-gray-500 px-4 py-3 font-semibold text-gray-800 hover:bg-gray-200"
             onClick={() => {
               props.setShows(false);
             }}
@@ -267,9 +282,9 @@ const TaskForm = (props) => {
           </button>
           <button
             type="submit"
-            className="bg-blue-500 text-white rounded-lg px-4 py-2"
+            className="flex-1 rounded-lg bg-blue-500 px-4 py-3 text-lg font-bold text-white hover:bg-blue-600"
           >
-            Save
+            {t ? "Update" : "Save"}
           </button>
         </div>
       </form>

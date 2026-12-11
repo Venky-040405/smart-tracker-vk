@@ -12,8 +12,8 @@ const Navbar = () => {
   const [open, setOpen] = useState(false);
 
   const linkClass = ({ isActive }) =>
-    `block px-3 py-2 rounded hover:bg-gray-700 ${
-      isActive ? "bg-gray-700 font-semibold" : ""
+    `block rounded-lg px-3 py-2 font-semibold hover:bg-gray-700 ${
+      isActive ? "bg-gray-700" : ""
     }`;
 
   return (
@@ -24,7 +24,7 @@ const Navbar = () => {
         onClick={() => setOpen(!open)}
         aria-label="Toggle menu"
         aria-expanded={open}
-        className="md:hidden p-2 rounded hover:bg-gray-700"
+        className="md:hidden rounded-lg p-2 hover:bg-gray-700"
       >
         {open ? (
           <svg
@@ -51,11 +51,7 @@ const Navbar = () => {
 
       {/* Links: dropdown on phone, row on laptop */}
       <ul
-        className={`
-          ${open ? "block" : "hidden"}
-          absolute left-0 right-0 top-full bg-gray-800 p-2 z-50
-          md:static md:flex md:gap-2 md:p-0 md:bg-transparent
-        `}
+        className={`${open ? "block" : "hidden"} absolute left-0 right-0 top-full z-50 bg-gray-800 p-2 shadow-lg md:static md:flex md:gap-2 md:bg-transparent md:p-0 md:shadow-none`}
       >
         {links.map((l) => (
           <li key={l.to}>

@@ -4,13 +4,16 @@ import TaskForm from "../components/TaskForm";
 
 const Tasks = () => {
   const [shows, setShows] = useState(false);
-  const [taskData, setTaskData] = useState(false);
   const [data, setData] = useState([]);
-  const [full, setFull] = useState();
+  const [edit, setEdit] = useState();
 
-  const [All, setAll] = useState(8);
+  const [All, setAll] = useState(0);
   const [Completed, setCompleted] = useState(5);
   const [Pending, setPending] = useState(3);
+
+  const status = (values) => {
+    setAll(values);
+  };
 
   const fetchTasks = async () => {
     try {
@@ -20,6 +23,7 @@ const Tasks = () => {
       });
       const tasks = await res.json();
       setData(tasks);
+      status(tasks.length);
     } catch (error) {
       console.error("Error fetching tasks:", error);
     }
@@ -27,11 +31,8 @@ const Tasks = () => {
 
   // Page open aanadhum, form close aanadhum fetch aagum
   useEffect(() => {
-    if (taskData) {
-      fetchTasks();
-      setTaskData(false);
-    }
-  }, [taskData]);
+    if (!shows) fetchTasks();
+  }, [shows]);
 
   const handleremove = async (id) => {
     try {
@@ -47,72 +48,80 @@ const Tasks = () => {
     }
   };
 
+  const handleEdit = (tasks) => {
+    setShows(true);
+    setEdit(tasks);
+  };
+
   return (
     <section>
       {shows == true ? (
         <TaskForm
           shows={shows}
           setShows={setShows}
-          taskdata={taskData}
-          setTaskData={setTaskData}
+          edit={edit}
+          setEdit={setEdit}
         />
       ) : (
-        <div className="taskpage border border-gray-300 rounded-lg p-4 bg-gray-100 ">
-          <div className="font-bold text-2xl text-black-500 my-4">Tasks</div>
-          <div className="taskfilter flex justify-between items-center">
-            <div className="searchtask">
+        <div className="rounded-xl border border-gray-300 bg-white p-4">
+          <div className="mb-4 text-2xl font-bold text-gray-800">Tasks</div>
+
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
               <input
-                className="border border-gray-300 rounded-lg p-2 bg-gray-200"
+                className="w-full rounded-lg border border-gray-300 bg-white p-3 md:w-72"
                 type="search"
                 name="search"
                 id="search"
                 placeholder="Search tasks..."
               />
-              <label htmlFor="search" className="ml-2">
+              <label htmlFor="search" className="sr-only">
                 Search Task
               </label>
             </div>
 
-            <div className="filtertab flex justify-between my-4 bg-gray-200 p-2 rounded-lg">
-              <h1 className="text-lg text-center mx-3">All ({All})</h1>
-              <h1 className="text-lg text-center mx-3">
+            <div className="flex rounded-xl bg-gray-200 p-1">
+              <h1 className="flex-1 rounded-lg bg-gray-800 px-4 py-2 text-center text-sm font-semibold text-white">
+                All ({All})
+              </h1>
+              <h1 className="flex-1 rounded-lg px-4 py-2 text-center text-sm font-semibold text-gray-800">
                 Completed ({Completed})
               </h1>
-              <h1 className="text-lg text-center mx-3">Pending ({Pending})</h1>
+              <h1 className="flex-1 rounded-lg px-4 py-2 text-center text-sm font-semibold text-gray-800">
+                Pending ({Pending})
+              </h1>
             </div>
           </div>
 
-          <div className="maintask">
-            <ul className="tasklist">
-              {data.map((elements, index) => {
-                return (
-                  <li
-                    key={elements.id}
-                    className="p-5 font-bold text-xl text-white text-center bg-gray-800 my-4 rounded-lg flex justify-between items-center"
+          <ul className="mt-4 space-y-3">
+            {data.map((elements) => (
+              <li
+                key={elements.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-gray-300 bg-white p-4 font-semibold text-gray-800"
+              >
+                {elements.title}
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className="rounded-lg border border-gray-500 px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200"
+                    onClick={() => handleEdit(elements)}
                   >
-                    {elements.title}
-                    <div className="flex justify-center mt-2">
-                      <button
-                        type="button"
-                        className="ml-2 bg-red-500 text-sm text-white rounded-lg px-2 py-1"
-                        onClick={() => handleremove(elements.id)}
-                      >
-                        Delete
-                      </button>
-                      <button
-                        type="button"
-                        className="ml-2 bg-blue-500 text-sm text-white rounded-lg px-2 py-1"
-                      >
-                        Edit
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="rounded-lg border border-red-500 px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-red-500 hover:text-white"
+                    onClick={() => handleremove(elements.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+
           <button
-            className="add-button bg-blue-500 text-white rounded-lg px-4 py-2 mt-4"
+            className="mt-4 w-full rounded-lg bg-blue-500 px-5 py-3 text-lg font-bold text-white hover:bg-blue-600 md:w-auto"
             onClick={() => setShows(true)}
           >
             Add Task

@@ -2,10 +2,10 @@ import React from "react";
 
 const SteaksCard = () => {
   return (
-    <div className="steaks-card bg-gray-800 mt-5 p-10 px-30 rounded-lg shadow-lg text-white">
-      <div>SteaksCard</div>
+    <div className="rounded-xl border border-gray-300 bg-white p-4">
+      <div className="text-sm text-gray-500">Steaks</div>
       <div>
-        <span>0 Steaks</span>
+        <span className="text-2xl font-bold text-gray-800">0 Steaks</span>
       </div>
     </div>
   );

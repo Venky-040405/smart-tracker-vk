@@ -12,17 +12,32 @@ export const tasksfunc = async (req, res) => {
     }
 
     tasks.push(task);
-    console.log(tasks);
-
     res.status(201).json({ message: "Task added successfully", tasks });
 
 }
 
 export const deleteTask = async (req, res) => {
     const { id } = req.params;
-    tasks.reduce(tasks => tasks.id !== parseInt(id))
-
+    console.log(id)
+    tasks.map((elements, index) => {
+        if (elements.id === parseInt(id)) {
+            tasks.splice(index, 1)
+        }
+    })
     console.log(tasks);
 
-
+    res.json({ message: "deleted" })
 }
+
+
+export const updateTask = (req, res) => {
+    const id = Number(req.params.id);
+    const index = tasks.findIndex((t) => t.id === id);
+
+    if (index === -1) {
+        return res.status(404).json({ message: "Task not found" });
+    }
+    tasks[index] = { ...tasks[index], ...req.body, id: id };
+
+    res.status(200).json(tasks[index]);
+};
